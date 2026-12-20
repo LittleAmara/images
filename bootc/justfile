@@ -1,0 +1,40 @@
+# Local dev workflow for the node image. Run from bootc/; `just` lists the recipes.
+
+image := "localhost/node:dev"
+context := "."
+
+[private]
+default:
+    @just --list
+
+# Build the node image (extra args go to podman build, e.g. --build-arg K3S_VERSION=...)
+build *args:
+    podman build {{args}} -t {{image}} {{context}}
+
+# Rebuild without the layer cache (fresh dnf metadata, fresh downloads)
+rebuild: (build "--no-cache")
+
+# Run bootc's static checks against the built image
+lint:
+    podman run --rm {{image}} bootc container lint --fatal-warnings
+
+# Check the systemd units shipped in the image
+verify-units:
+    podman run --rm {{image}} sh -c 'systemd-analyze verify /usr/lib/systemd/system/k3s*.service'
+
+# Build, then run every check
+check: build lint verify-units
+
+# Boot the image in an ephemeral VM and run the runtime checks.
+# Ephemeral VMs boot with selinux=0 and without ostree: no SELinux checks here.
+vm-test:
+    bcvk ephemeral run-ssh {{image}} "$(cat tests/vm/no-auto-apply.sh)"
+
+# Open a shell in the image (no systemd: inspect files, not services)
+shell:
+    podman run --rm -it {{image}} bash
+
+# Remove the dev image and dangling layers
+clean:
+    -podman rmi {{image}}
+    podman image prune -f

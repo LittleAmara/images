@@ -1,0 +1,33 @@
+FROM quay.io/fedora/fedora-bootc:45
+
+# Disable bootc auto updates
+RUN systemctl mask bootc-fetch-apply-updates.timer
+
+# SELinux policy module for k3s
+RUN <<EOF
+set -eu
+dnf -y install \
+        --repofrompath=rancher-k3s,https://rpm.rancher.io/k3s/stable/common/coreos/noarch \
+        --setopt=rancher-k3s.gpgcheck=1 \
+        --setopt=rancher-k3s.gpgkey=https://rpm.rancher.io/public.key \
+        k3s-selinux
+dnf clean all
+rm -rf /var/log/dnf5.log /var/lib/dnf /var/cache/libdnf5 /run/dnf
+EOF
+
+# k3s binary install
+ARG K3S_VERSION=v1.37.4+k3s1
+RUN <<EOF
+set -eu
+url="https://github.com/k3s-io/k3s/releases/download/${K3S_VERSION}"
+tmp=$(mktemp -d)
+curl -fsSL --retry 3 -o "$tmp/k3s" "$url/k3s"
+curl -fsSL --retry 3 -o "$tmp/sha256sum-amd64.txt" "$url/sha256sum-amd64.txt"
+(cd "$tmp" && sha256sum -c --ignore-missing --strict sha256sum-amd64.txt)
+install -m 0755 "$tmp/k3s" /usr/bin/k3s
+rm -rf "$tmp"
+EOF
+
+COPY rootfs /
+
+RUN bootc container lint --fatal-warnings
