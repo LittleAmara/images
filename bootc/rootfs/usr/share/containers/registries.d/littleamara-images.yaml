@@ -1,0 +1,4 @@
+# Read sigstore signatures (sha256-<digest>.sig tags) for our images.
+docker:
+  ghcr.io/littleamara/images:
+    use-sigstore-attachments: true
