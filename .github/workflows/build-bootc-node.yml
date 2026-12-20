@@ -81,11 +81,15 @@ jobs:
 
       # Hand the tested image to `publish` as-is. Layers are gzipped here so
       # publish pushes them without recompressing.
+      # podman, not skopeo, reads the rootless storage: Ubuntu's AppArmor only
+      # lets podman create the user namespace that needs ("unshare: Operation
+      # not permitted" with skopeo).
+      # Runs on PRs too (about a minute), so a broken export shows up before
+      # merging; only the upload is main-only.
       - name: Export image
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
-          skopeo copy --dest-compress --dest-compress-format gzip \
-            containers-storage:localhost/node:ci oci-archive:"$RUNNER_TEMP/node.tar"
+          podman push --compression-format gzip \
+            localhost/node:ci oci-archive:"$RUNNER_TEMP/node.tar"
 
       - name: Upload image
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -155,7 +159,8 @@ jobs:
       # This is the check a node does on `bootc upgrade`.
       - name: Verify signature with the node's policy
         run: |
-          skopeo copy oci-archive:"$RUNNER_TEMP/node.tar" containers-storage:localhost/node:ci
+          id=$(podman pull -q oci-archive:"$RUNNER_TEMP/node.tar")
+          podman tag "$id" localhost/node:ci
           podman run --rm -v "$REGISTRY_AUTH_FILE:/run/auth.json:ro" localhost/node:ci \
             skopeo copy -q --authfile /run/auth.json "docker://${IMAGE}:${TAG}" dir:/var/tmp/verify
           echo "Signature verified with the node's own policy." >> "$GITHUB_STEP_SUMMARY"
