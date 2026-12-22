@@ -22,4 +22,7 @@ TasksMax=infinity
 TimeoutStartSec=0
 Restart=always
 RestartSec=5s
+# Servers read /etc/rancher/k3s/server.yaml.d/ instead of config.yaml.d/: they have
+# settings that an agent refuses. The .yaml file itself does not need to exist.
+Environment=K3S_CONFIG_FILE=/etc/rancher/k3s/server.yaml
 ExecStart=/usr/bin/k3s server
