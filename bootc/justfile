@@ -28,7 +28,7 @@ check: build lint verify-units
 # Boot the image in an ephemeral VM and run the runtime checks.
 # Ephemeral VMs boot with selinux=0 and without ostree: no SELinux checks here.
 vm-test:
-    bcvk ephemeral run-ssh {{image}} "$(cat tests/vm/no-auto-apply.sh)"
+    tests/vm/run.sh {{image}}
 
 # Open a shell in the image (no systemd: inspect files, not services)
 shell:

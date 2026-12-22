@@ -64,7 +64,7 @@ jobs:
         run: podman build --pull=newer -t localhost/node:ci bootc
 
       - name: VM test (ephemeral)
-        run: bcvk ephemeral run-ssh localhost/node:ci "$(cat bootc/tests/vm/no-auto-apply.sh)"
+        run: bootc/tests/vm/run.sh localhost/node:ci
 
       # The tag describes what is inside the image, not what the Containerfile
       # says: <Fedora major>-v<k8s minor>k3s, e.g. 45-v1.37k3s.
