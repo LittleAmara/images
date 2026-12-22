@@ -1,0 +1,15 @@
+# Cluster-wide settings, identical on every server.
+# Servers only: a k3s agent refuses these keys, hence the separate directory
+# (K3S_CONFIG_FILE in k3s.service).
+
+# Cilium is the CNI and replaces kube-proxy
+flannel-backend: none
+disable-network-policy: true
+disable-kube-proxy: true
+
+disable:
+  - traefik
+  - servicelb
+  - local-storage
+
+secrets-encryption: true
