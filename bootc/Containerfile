@@ -30,4 +30,7 @@ EOF
 
 COPY rootfs /
 
+# Writable home for CNI plugins (see tmpfiles.d/cni.conf)
+RUN ln -s /var/opt/cni /opt/cni
+
 RUN bootc container lint --fatal-warnings
