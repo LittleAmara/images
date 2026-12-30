@@ -20,7 +20,7 @@ lint:
 
 # Check the systemd units shipped in the image
 verify-units:
-    podman run --rm {{image}} sh -c 'systemd-analyze verify /usr/lib/systemd/system/k3s*.service'
+    podman run --rm {{image}} sh -c 'systemd-analyze verify /usr/lib/systemd/system/k3s*.service /usr/lib/systemd/system/bootc-download-update.*'
 
 # Build, then run every check
 check: build lint verify-units

@@ -1,0 +1,8 @@
+[Unit]
+Description=Download the latest node image every evening
+Documentation=man:bootc-upgrade(8)
+
+[Timer]
+# UTC. All nodes have the update before the night, when they may reboot.
+OnCalendar=18:00
+RandomizedDelaySec=4h

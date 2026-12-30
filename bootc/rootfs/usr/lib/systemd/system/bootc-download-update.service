@@ -1,0 +1,11 @@
+[Unit]
+Description=Download the latest node image, without applying it
+Documentation=man:bootc-upgrade(8)
+ConditionPathExists=/run/ostree-booted
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# The update stays locked: a reboot drops it. kured drains the node, then applies it.
+ExecStart=/usr/bin/bootc upgrade --download-only --quiet

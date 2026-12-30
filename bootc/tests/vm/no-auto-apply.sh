@@ -1,7 +1,7 @@
 #!/bin/env bash
 # Runs inside a booted node. Fails if anything on the system is set up to
 # apply a bootc update by itself (pull + reboot), bypassing kured's drain
-# and lock.
+# and lock. Also fails if updates are no longer downloaded.
 #
 # Checks behaviour, not unit names: every timer, path and service that is
 # enabled (by symlink, preset or generator) or running is followed to what
@@ -47,6 +47,12 @@ for unit in $(startable service no | sort -u); do
     case "$unit" in *@.*) continue ;; esac
     check "$unit" "enabled or running at boot"
 done
+
+# Without this timer, nodes would silently stop getting updates
+if [ "$(systemctl show -p WantedBy --value bootc-download-update.timer)" != timers.target ]; then
+    echo "FAIL: bootc-download-update.timer doesn't start at boot"
+    bad=1
+fi
 
 if [ "$bad" -eq 0 ]; then
     echo "OK: nothing auto-applies bootc updates"
