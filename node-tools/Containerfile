@@ -10,4 +10,7 @@ ADD --chmod=755 \
     --checksum=sha256:dbb78632a3ce9f64c5dbe98bf4200d3063ef67f806745cdf95caf0e1497f4ca8 \
     https://dl.k8s.io/release/v1.37.4/bin/linux/amd64/kubectl /usr/local/bin/kubectl
 
+# A job that needs root on the node has to ask for it (runAsUser: 0)
+USER 65532
+
 ENTRYPOINT ["kubectl"]
