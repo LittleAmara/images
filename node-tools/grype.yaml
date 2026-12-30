@@ -1,0 +1,5 @@
+# kubectl is the official binary: only a new kubectl release can fix what is inside it.
+# CI lists those findings but doesn't fail on them.
+ignore:
+  - package:
+      type: go-module
