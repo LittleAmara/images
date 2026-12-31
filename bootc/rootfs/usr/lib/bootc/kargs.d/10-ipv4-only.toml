@@ -1,0 +1,3 @@
+# The cluster is IPv4-only, and so is its host firewall: IPv6 would go around it.
+# A sysctl isn't enough, NetworkManager turns IPv6 back on for its interfaces.
+kargs = ["ipv6.disable=1"]
